@@ -1,114 +1,73 @@
-# 🌲 Forest CoverType Classification  
-## Deep Learning Optimization & Ensemble Benchmarking
+# Forest CoverType Classification — Deep Learning vs. Ensemble Benchmark
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![TensorFlow / Keras](https://img.shields.io/badge/TensorFlow-Keras%20MLP-FF6F00.svg)](https://www.tensorflow.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E.svg)](https://scikit-learn.org/)
+
+A rigorous large-scale tabular classification benchmark on the **UCI Forest CoverType** dataset (**581,012 samples**, **54 cartographic features**, **7 imbalanced classes**), evaluating a tuned **TensorFlow/Keras Multi-Layer Perceptron (MLP)** with regularization and learning-rate scheduling against a **Random Forest** ensemble baseline.
 
 ---
 
-## 📌 Executive Summary
+## Experiment Pipeline
 
-This project evaluates the performance of a Multi-Layer Perceptron (MLP) against a Random Forest classifier on the UCI Forest CoverType dataset, a large-scale structured multi-class classification problem.
-
-The goal was not only to improve neural network performance but to critically assess whether deep learning provides an advantage over tree-based ensemble methods for tabular data.
-
-This project was completed as part of the Deep Learning module at AtomCamp.
-
----
-
-## 📊 Dataset Overview
-
-- **Dataset:** UCI Forest CoverType  
-- **Source:** Available via `sklearn.datasets.fetch_covtype`  
-- **Instances:** 581,012  
-- **Features:** 54 cartographic attributes  
-- **Target Classes:** 7 forest cover types  
-- **Problem Type:** Multi-class classification  
-- **Challenge:** Class imbalance across categories  
-
-The dataset includes cartographic variables such as elevation, slope, soil type, and wilderness area.
+```mermaid
+flowchart LR
+    Data["UCI Forest CoverType (581,012 x 54, 7 Classes)"] --> Split["Stratified Train / Val / Test Split"]
+    Split --> Scale["StandardScaler (Continuous Features)"]
+    Scale --> MLP["Tuned Deep MLP (Dense + BatchNorm + Dropout + L2 + ReduceLROnPlateau + EarlyStopping)"]
+    Split --> RF["Random Forest Ensemble Baseline"]
+    MLP --> Eval["Holdout Evaluation (116,203 Samples: Accuracy, Macro/Weighted F1, Confusion Matrix)"]
+    RF --> Eval
+```
 
 ---
 
-## 🎯 Project Objectives
+## Holdout Benchmark Metrics (116,203 Test Samples)
 
-- Improve a baseline Multi-Layer Perceptron (MLP)
-- Apply architecture tuning and regularization techniques
-- Experiment with optimizers and learning rate strategies
-- Evaluate using multiple metrics beyond accuracy
-- Compare performance against a Random Forest classifier
-- Analyze why ensemble models often outperform neural networks on structured data
+| Model | Test Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Optimized Deep MLP (TensorFlow/Keras)** | 91.32% | 0.8875 | 0.8434 | 0.8626 | 0.9126 |
+| **Random Forest Ensemble** | **95.46%** | **0.9461** | **0.9063** | **0.9247** | **0.9544** |
 
----
-
-# 🧠 Model 1 — Optimized Multi-Layer Perceptron (MLP)
-
-## Architecture Enhancements
-
-- Deeper and wider dense layers
-- ReLU and LeakyReLU activation functions
-- Batch Normalization layers
-- Dropout for regularization
-- L2 weight decay
-
-## Optimization Strategy
-
-- Optimizers tested:
-  - Adam
-  - RMSprop
-  - SGD with Momentum
-- Learning Rate Scheduling:
-  - ReduceLROnPlateau
-- EarlyStopping to prevent overfitting
-
-Training and validation curves were monitored to diagnose underfitting and overfitting.
+### Key Architectural & Empirical Takeaways
+- **MLP Optimization Gains**: Combining deeper dense layers, `BatchNormalization`, `Dropout`, L2 weight decay, `ReduceLROnPlateau`, and `EarlyStopping` stabilized convergence and elevated neural performance to **91.32% accuracy** across all 7 imbalanced classes.
+- **Tabular Inductive Bias**: Random Forest outperformed the tuned MLP by **+4.14% accuracy** and **+0.0621 Macro F1** (notably stronger on minority classes 3 and 4), demonstrating why axis-aligned tree ensembles remain the stronger default inductive bias for high-cardinality structured/tabular datasets.
+- **Imbalance-Aware Evaluation**: Reporting Macro F1 alongside Weighted F1 prevents dominant cover types (Classes 0 & 1) from masking minority-class recall.
 
 ---
 
-# 🌲 Model 2 — Random Forest Classifier
+## Project Structure
 
-- Ensemble-based decision tree method
-- Captures non-linear relationships effectively
-- Less sensitive to feature scaling
-- Strong performance on structured/tabular datasets
-- Used as a benchmarking baseline
-
----
-
-# 📈 Evaluation Metrics
-
-Due to class imbalance, model performance was evaluated using:
-
-- Accuracy
-- Precision (Macro & Weighted)
-- Recall (Macro & Weighted)
-- F1-Score (Macro & Weighted)
-- Confusion Matrix
-- Training & Validation Learning Curves
-
-This ensured balanced performance analysis across all classes.
+```text
+forest-cover-classification-dl/
+├── notebooks/
+│   └── forest_cover_dl_benchmark.ipynb   # Full MLP architecture tuning, RF benchmark & evaluation
+├── requirements.txt                      # Python & TensorFlow dependencies
+├── .gitignore
+├── LICENSE                               # MIT License
+└── README.md
+```
 
 ---
 
-# 🔍 Comparative Insights
+## Quick Start
 
-| Aspect | MLP | Random Forest |
-|--------|------|---------------|
-| Tuning Complexity | High | Moderate |
-| Sensitivity to Scaling | High | Low |
-| Feature Interaction Handling | Learned | Inherent |
-| Generalization on Tabular Data | Competitive | Strong |
+The dataset is fetched automatically via `sklearn.datasets.fetch_covtype()` — no manual download required.
 
-### Key Insight
+```bash
+git clone https://github.com/mirzahammad1/forest-cover-classification-dl.git
+cd forest-cover-classification-dl
 
-Tree-based ensemble methods often outperform neural networks on structured/tabular datasets because they naturally model feature interactions and non-linear boundaries without extensive hyperparameter tuning.
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 
-Neural networks require careful optimization and regularization to achieve competitive performance.
+jupyter notebook notebooks/forest_cover_dl_benchmark.ipynb
+```
 
 ---
 
-# 🛠️ Tech Stack
+## License
 
-- Python
-- TensorFlow / Keras
-- Scikit-learn
-- NumPy
-- Pandas
-- Matplotlib
+This project is licensed under the [MIT License](LICENSE).
