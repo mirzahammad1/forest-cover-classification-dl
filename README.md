@@ -1,3 +1,5 @@
+![Forest CoverType Classification](assets/banner.png)
+
 # Forest CoverType Classification — Deep Learning vs. Ensemble Benchmark
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -65,6 +67,16 @@ pip install -r requirements.txt
 
 jupyter notebook notebooks/forest_cover_dl_benchmark.ipynb
 ```
+
+---
+
+## Evaluation Visuals
+
+### Optimized MLP Learning Curves
+![MLP Learning Curves](assets/mlp_learning_curves.png)
+
+### Random Forest Confusion Matrix (116,203 Test Samples)
+![Random Forest Confusion Matrix](assets/rf_confusion_matrix.png)
 
 ---
 
